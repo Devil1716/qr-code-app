@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -41,6 +41,8 @@ const QRCodeModal = ({
   const [locationValid, setLocationValid] = useState(false);
   const [location, setLocation] = useState<GeolocationPosition | null>(null);
   const [qrExpiration, setQrExpiration] = useState(EXPIRATION_TIME);
+  const [qrExpiresAt, setQrExpiresAt] = useState<number | null>(null);
+  const refreshingQr = useRef(false);
   const [qrCode, setQrCode] = useState("");
   const [showManualEntry, setShowManualEntry] = useState(false);
   const [attendanceStats, setAttendanceStats] = useState({
@@ -67,11 +69,12 @@ const QRCodeModal = ({
 
       // Generate QR code data for the new timetable system
       // Check if this is a subject or temporary class
+      const timestamp = Date.now();
       const data = {
         // For backward compatibility, include both classId and subjectId
         classId: classDetails.id,
         subjectId: classDetails.id, // Assuming the ID represents a subject
-        timestamp: Date.now(),
+        timestamp,
         expiresIn: EXPIRATION_TIME,
         location: {
           lat: position.coords.latitude,
@@ -82,10 +85,13 @@ const QRCodeModal = ({
       };
 
       setQrCode(JSON.stringify(data));
+      setQrExpiresAt(timestamp + EXPIRATION_TIME * 1000);
       setQrExpiration(EXPIRATION_TIME);
+      refreshingQr.current = false;
     } catch (err) {
       console.error("Error getting location:", err);
       setLocationValid(false);
+      refreshingQr.current = false;
     }
   }, [classDetails]);
 
@@ -144,17 +150,22 @@ const QRCodeModal = ({
     if (!isOpen) return;
 
     const timer = setInterval(() => {
-      setQrExpiration((prev) => {
-        if (prev <= 0) {
-          generateQRCode();
-          return EXPIRATION_TIME;
-        }
-        return prev - 1;
-      });
+      if (qrExpiresAt === null) return;
+
+      const remaining = Math.max(
+        0,
+        Math.ceil((qrExpiresAt - Date.now()) / 1000),
+      );
+      setQrExpiration(remaining);
+
+      if (remaining === 0 && !refreshingQr.current) {
+        refreshingQr.current = true;
+        void generateQRCode();
+      }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isOpen, generateQRCode]);
+  }, [isOpen, generateQRCode, qrExpiresAt]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
