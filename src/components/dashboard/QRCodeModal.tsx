@@ -91,6 +91,7 @@ const QRCodeModal = ({
     } catch (err) {
       console.error("Error getting location:", err);
       setLocationValid(false);
+      setQrExpiresAt(null);
       refreshingQr.current = false;
     }
   }, [classDetails]);
