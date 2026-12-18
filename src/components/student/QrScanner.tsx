@@ -566,15 +566,32 @@ export function QrScanner({
       const supabaseUserId = localStorage.getItem("supabaseUserId");
 
       // Determine if this is for a subject or temporary class
-      const isSubject = qrData.subjectId || qrData.classId;
-      const isTemporaryClass = qrData.temporaryClassId;
+      const subjectId =
+        typeof qrData.subjectId === "string" && qrData.subjectId.trim()
+          ? qrData.subjectId
+          : typeof qrData.classId === "string" && qrData.classId.trim()
+            ? qrData.classId
+            : null;
+      const temporaryClassId =
+        typeof qrData.temporaryClassId === "string" &&
+        qrData.temporaryClassId.trim()
+          ? qrData.temporaryClassId
+          : null;
+
+      if (!subjectId && !temporaryClassId) {
+        setError("QR code does not identify a class");
+        return;
+      }
+
+      const isSubject = Boolean(subjectId);
+      const isTemporaryClass = Boolean(temporaryClassId);
 
       // Record attendance in the new timetable system
       try {
         console.log("Recording attendance with data:", {
           user_id: supabaseUserId || userId,
-          subject_id: qrData.subjectId || qrData.classId,
-          temporary_class_id: qrData.temporaryClassId,
+          subject_id: subjectId,
+          temporary_class_id: temporaryClassId,
           status: "present",
           location: location
             ? { lat: location.coords.latitude, lng: location.coords.longitude }
@@ -592,9 +609,9 @@ export function QrScanner({
         };
 
         if (isSubject) {
-          attendanceData.subject_id = qrData.subjectId || qrData.classId;
+          attendanceData.subject_id = subjectId;
         } else if (isTemporaryClass) {
-          attendanceData.temporary_class_id = qrData.temporaryClassId;
+          attendanceData.temporary_class_id = temporaryClassId;
         }
 
         // Try to insert into the attendance_records table
@@ -628,8 +645,8 @@ export function QrScanner({
                   Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
                 },
                 body: JSON.stringify({
-                  subjectId: qrData.subjectId || qrData.classId,
-                  temporaryClassId: qrData.temporaryClassId,
+                  subjectId,
+                  temporaryClassId,
                   studentId: userId || "current_user_id",
                   status: "present",
                   locationLat: location?.coords.latitude,
