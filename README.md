@@ -128,6 +128,7 @@ npm run preview
 - `VITE_SUPABASE_URL`: Supabase project URL
 - `VITE_SUPABASE_ANON_KEY`: Supabase anonymous key
 - `VITE_TEMPO`: Tempo development flag
+- `VITE_QR_TEST_MODE`: Set to `true` to enable simulated QR scans in development. Defaults to `false` in `.env.example`.
 
 ### Quality Assurance
 
