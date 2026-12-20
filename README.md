@@ -113,6 +113,20 @@ A secure, cross-platform attendance management system that allows teachers to ge
 #### Development Setup
 Copy `.env.example` to `.env` and fill in your Supabase project URL and anonymous key. Keep server-only keys out of Vite variables and never commit `.env`.
 
+In PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+On macOS or Linux:
+
+```bash
+cp .env.example .env
+```
+
+Then install dependencies and start the development server:
+
 ```bash
 npm install
 npm run dev
