@@ -138,6 +138,8 @@ npm run build
 npm run preview
 ```
 
+`npm run build` type-checks the project before creating the production build. To create a local build without the separate TypeScript check, run `npm run build-no-errors`. Run `npm run preview` after either build to serve the output locally.
+
 #### Environment Variables
 - `VITE_SUPABASE_URL`: Supabase project URL
 - `VITE_SUPABASE_ANON_KEY`: Supabase anonymous key
