@@ -132,6 +132,8 @@ npm install
 npm run dev
 ```
 
+Open the local URL printed by Vite in your terminal. The development server is configured to start on port 5173 and may choose another port if it is already in use.
+
 #### Build & Deploy
 ```bash
 npm run build
