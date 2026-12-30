@@ -30,18 +30,18 @@ export function ThemeProvider({
   useEffect(() => {
     const root = window.document.documentElement;
 
-    root.classList.remove("light", "dark");
-
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-
-      root.classList.add(systemTheme);
-      return;
+      const preference = window.matchMedia("(prefers-color-scheme: dark)");
+      const applySystemTheme = () => {
+        root.classList.remove("light", "dark");
+        root.classList.add(preference.matches ? "dark" : "light");
+      };
+      applySystemTheme();
+      preference.addEventListener("change", applySystemTheme);
+      return () => preference.removeEventListener("change", applySystemTheme);
     }
 
+    root.classList.remove("light", "dark");
     root.classList.add(theme);
   }, [theme]);
 
