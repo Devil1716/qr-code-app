@@ -10,6 +10,7 @@ export function ThemeToggle() {
       type="button"
       variant="ghost"
       size="icon"
+      title="Toggle theme"
       onClick={() => {
         const isDark =
           theme === "dark" ||
