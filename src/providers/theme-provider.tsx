@@ -24,7 +24,12 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
+    () => {
+      const storedTheme = localStorage.getItem(storageKey);
+      return storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
+        ? storedTheme
+        : defaultTheme;
+    },
   );
 
   useEffect(() => {
